@@ -4,16 +4,23 @@
     'title' => ''
 ])
 <div class="space-y-2">
-    <label class="font-label-mono text-label-mono text-on-surface block" for="{{ $name }}">{{ $title }}</label>
+    @if($title)
+        <label class="font-label-mono text-[12px] uppercase tracking-wider text-on-surface-variant font-medium block" for="{{ $name }}">
+            {{ $title }}
+        </label>
+    @endif
     <textarea {{ $attributes->merge([
         'id' => $name,
         'name' => $name,
         'placeholder' => $placeholder,
         'rows' => 5,
-        'class' => 'w-full bg-surface/50 border border-outline-variant/60 rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-y'
+        'class' => 'w-full bg-surface-container/60 border border-outline-variant/30 rounded-xl px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline-variant/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200 resize-y'
     ]) }}></textarea>
 
     @error($name)
-        <span class="text-red-500 font-label-mono text-sm">{{ $message }}</span>
+        <span class="text-error font-label-mono text-xs flex items-center gap-1 mt-1">
+            <span class="material-symbols-outlined text-[14px]">error</span>
+            {{ $message }}
+        </span>
     @enderror
 </div>

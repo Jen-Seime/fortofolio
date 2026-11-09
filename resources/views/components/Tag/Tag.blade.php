@@ -1,1 +1,5 @@
-<span class="text-[10px] font-semibold font-label-mono  uppercase tracking-wider text-primary bg-primary/6 px-2.5 py-1 rounded-lg">{{ $tech }}</span>
+@props(['tech' => ''])
+
+<span class="text-[11px] font-semibold font-label-mono uppercase tracking-wider text-primary bg-primary/8 border border-primary/15 px-2.5 py-1 rounded-lg">
+    {{ $tech }}
+</span>

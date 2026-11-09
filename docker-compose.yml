@@ -2,9 +2,9 @@ services:
   app:
     image: fortofolio:v1.0
     # container_name: app_fotofolio
-    # volumes:
-    # - .:/var/www
-    # build: 
+    volumes:
+    - .:/var/www
+    build: 
       
     depends_on:
       - db

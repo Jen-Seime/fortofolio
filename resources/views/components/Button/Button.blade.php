@@ -5,17 +5,16 @@
 ])
 <button
     type="{{ $type }}"
-    
     wire:loading.attr="disabled"
     {{ $attributes->merge([
-        'class' => 'group relative bg-primary text-on-primary font-semibold text-[14px] px-7 py-3.5 rounded-2xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 active:scale-[0.97] transition-all duration-300 flex items-center gap-2 overflow-hidden disabled:opacity-75 disabled:cursor-not-allowed'
+        'class' => 'group relative bg-primary text-on-primary font-semibold text-[14px] px-7 py-3.5 rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2 overflow-hidden disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer'
     ]) }}
 >
     <span class="relative z-10">{{ $title }}</span>
-    
+
     <!-- Icon: hidden when loading -->
     @if($icon)
-        <span wire:loading.remove wire:target="kirimPesan" class="material-symbols-outlined text-[18px] relative z-10 group-hover:translate-x-1 transition-transform duration-300">{{ $icon }}</span>
+        <span wire:loading.remove wire:target="kirimPesan" class="material-symbols-outlined text-[18px] relative z-10 group-hover:translate-x-0.5 transition-transform duration-300">{{ $icon }}</span>
     @endif
 
     <!-- Spinner Loading: shown only when loading -->
