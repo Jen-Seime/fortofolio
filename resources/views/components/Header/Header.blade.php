@@ -6,21 +6,20 @@
     'class' => ''
 ])
 
-<div class="mb-12 md:mb-16 text-center md:text-left {{ $class }}">
+<div {{ $attributes->merge(['class' => 'mb-12 md:mb-16 pb-6 border-b border-line ' . $class]) }}>
     @if($badge)
-        <div class="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 text-primary font-label-mono text-label-mono px-4 py-1.5 rounded-full mb-4 skill-fade-in" style="--delay: 0.05s">
-            <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+        <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-on-surface-variant mb-4 reveal">
             {{ $badge }}
-        </div>
+        </p>
     @endif
 
-    <h1 class="font-headline-xl font-bold text-[clamp(28px,5vw,44px)] text-on-surface mb-3 tracking-tight skill-fade-in" style="--delay: 0.1s">
+    <h1 class="font-display text-step-3 font-semibold tracking-[-0.03em] leading-[1.04] text-on-surface reveal" style="--delay: 0.05s">
         {{ $title_first }}
-        <span class="text-primary">{{ $title_least }}</span>
+        <span class="text-blue">{{ $title_least }}</span>
     </h1>
 
     @if($description)
-        <p class="font-body-md text-[15px] md:text-body-md text-on-surface-variant max-w-2xl leading-relaxed skill-fade-in" style="--delay: 0.2s">
+        <p class="font-display text-step-0 text-on-surface-variant measure mt-4 leading-[1.6] reveal" style="--delay: 0.1s">
             {{ $description }}
         </p>
     @endif
