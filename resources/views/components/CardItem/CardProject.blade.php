@@ -1,37 +1,115 @@
-<!-- Project Card 1 -->
-<a wire:navigate class="contents" href="{{ route('project.detail', $project) }}">
+@props(['project', 'index' => null])
 
-<div class="glass-panel rounded-xl overflow-hidden group glow-effect hover:border-primary/30  transition-all duration-500 hover:-translate-y-2 ">
-    <div class="relative h-48 w-full overflow-hidden bg-surface-container-high">
-        @if($project?->image)
-            <img alt="Project Thumbnail" class="w-full h-full object-cover opacity-90 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500" src="{{ asset('uploads/' . $project?->image->url) }}" />
-        @else
-            <img alt="Project Thumbnail" class="w-full h-full object-cover opacity-90 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500" src="{{ asset('/fotokosong.png') }}" />
-        @endif
-        <div class="absolute inset-0 bg-gradient-to-t from-surface/80 to-transparent opacity-80"></div>
+@php
+    $imageUrl = null;
+    if ($project?->image?->url) {
+        $imageUrl = asset(str_starts_with($project->image->url, 'uploads/') ? $project->image->url : 'uploads/' . $project->image->url);
+    }
+
+    // Aksen proyek (spec §2) — satu warna milik satu kategori, tidak dipakai dekoratif
+    $accents = ['#F2C14E', '#D98E5A', '#8FB9A8'];
+    $seed = $project?->category_role?->name ?? $project?->title ?? 'project';
+    $accent = $accents[abs(crc32($seed)) % count($accents)];
+
+    $host = $project?->demo_link ? parse_url($project->demo_link, PHP_URL_HOST) : null;
+    $urlLabel = $host ?: 'localhost/' . \Illuminate\Support\Str::slug($project?->title ?? 'project');
+@endphp
+
+<article class="group relative flex flex-col h-full reveal" style="--proj: {{ $accent }}; --delay: {{ min(($index ?? 0) * 0.06, 0.3) }}s">
+
+    <!-- Browser mock (spec §5) -->
+    <div class="relative">
+        <span class="proj-slab" aria-hidden="true"></span>
+
+        <div class="browser">
+            <div class="browser__bar" aria-hidden="true">
+                <span class="browser__dot"></span>
+                <span class="browser__dot"></span>
+                <span class="browser__dot"></span>
+                <span class="font-mono text-[10.5px] text-ink-faint ml-2 truncate">{{ $urlLabel }}</span>
+            </div>
+
+            <a wire:navigate href="{{ route('project.detail', $project) }}"
+               class="block relative h-52 w-full overflow-hidden bg-surface-container"
+               aria-label="{{ $project->title }}">
+                @if($imageUrl)
+                    <img alt="{{ $project->title }}"
+                         class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                         src="{{ $imageUrl }}"
+                         loading="lazy" />
+                @else
+                    <span class="w-full h-full flex flex-col items-center justify-center text-ink-faint gap-2">
+                        <span class="material-symbols-outlined text-3xl">code_blocks</span>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.14em]">No preview</span>
+                    </span>
+                @endif
+            </a>
+        </div>
     </div>
 
-    <div class="p-stack-md flex flex-col h-[calc(100%-12rem)]">
-        <h3 class="font-headline-lg-mobile text-headline-sm-mobile text-on-surface mb-2">{{ $project?->title }}</h3>
-        <p class="font-body-sm text-body-sm text-on-surface-variant mb-stack-md flex-grow">
-            {{  substr($project?->description, 0, 100)  }}
+    <!-- Content -->
+    <div class="flex flex-col flex-grow pt-5">
+        <div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-faint">
+            @if($project->category_role)
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background: var(--proj)" aria-hidden="true"></span>
+                    {{ $project->category_role->name }}
+                </span>
+            @endif
+            @if($project->date)
+                <span aria-hidden="true">/</span>
+                <span>{{ $project->date->format('Y') }}</span>
+            @endif
+        </div>
+
+        <a wire:navigate href="{{ route('project.detail', $project) }}" class="group/title mt-2">
+            <h3 class="font-display text-step-1 font-semibold tracking-[-0.03em] leading-[1.1] text-on-surface group-hover/title:text-blue transition-colors duration-200">
+                {{ $project?->title }}
+            </h3>
+        </a>
+
+        <p class="font-display text-step-0 text-on-surface-variant line-clamp-2 leading-[1.6] mt-2 flex-grow">
+            {{ $project?->description }}
         </p>
 
-        <div class="flex flex-wrap gap-2 mb-stack-md">
-            @foreach ($project->technology as $tech)
-            <x-Tag.Tag :tech="$tech" />
-            @endforeach
-        </div>
+        @if(!empty($project->technology))
+            <div class="flex flex-wrap gap-1.5 mt-4">
+                @foreach (array_slice($project->technology, 0, 4) as $tech)
+                    <x-Tag.Tag :tech="$tech" />
+                @endforeach
+                @if(count($project->technology) > 4)
+                    <span class="font-mono text-[11px] text-ink-faint px-1 py-0.5">
+                        +{{ count($project->technology) - 4 }}
+                    </span>
+                @endif
+            </div>
+        @endif
 
-        <div class="flex justify-between items-center pt-stack-sm border-t border-outline-variant/30">
-            <a href="{{ $project->github_link }}" target="_blank" aria-label="View Source on GitHub" class="text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 font-body-sm text-body-sm" href="#">
-                <span class="material-symbols-outlined text-[20px]">code</span> Code
-            </a>
-            <a href="{{ $project->demo_link }}" target="_blank" class="bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-lg font-label-mono text-label-mono hover:bg-primary hover:text-on-primary transition-all flex items-center gap-2" href="#">
-                Live Demo <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+        <!-- Actions -->
+        <div class="flex items-center justify-between gap-3 pt-4 mt-5 border-t border-line">
+            <div class="flex items-center gap-4">
+                @if($project->github_link)
+                    <a href="{{ $project->github_link }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 font-mono text-[12px] text-on-surface-variant hover:text-blue transition-colors duration-200">
+                        <i class="fa-brands fa-github text-[14px]"></i>
+                        <span>Code</span>
+                    </a>
+                @endif
+                @if($project->demo_link)
+                    <a href="{{ $project->demo_link }}" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 font-mono text-[12px] text-on-surface-variant hover:text-blue transition-colors duration-200">
+                        <span>Demo</span>
+                        <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                    </a>
+                @endif
+            </div>
+
+            <a wire:navigate href="{{ route('project.detail', $project) }}"
+               aria-label="Detail {{ $project->title }}"
+               class="inline-flex items-center gap-1 font-mono text-[12px] text-blue hover:text-blue-dark transition-colors duration-200">
+                <span>Detail</span>
+                <span class="material-symbols-outlined text-[15px] transition-transform duration-200 group-hover:translate-x-0.5">arrow_forward</span>
             </a>
         </div>
     </div>
-</div>
-
-</a>
+</article>

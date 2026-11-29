@@ -1,15 +1,15 @@
 @props([
     'title' => '',
     'description' => '',
+    'icon' => 'folder_open',
     'class' => ''
-    
 ])
 
 <!-- Empty State -->
-<div class="bg-surface/80 {{ $class }} border border-outline-variant/20 rounded-2xl p-12 text-center w-full max-w-4xl mx-auto">
-    <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-primary/8 flex items-center justify-center">
-        <span class="material-symbols-outlined text-4xl text-primary">rocket_launch</span>
+<div class="{{ $class }} border border-line rounded-[14px] p-10 md:p-14 text-center w-full max-w-2xl mx-auto my-6">
+    <div class="w-12 h-12 mx-auto mb-5 rounded-[10px] border border-line flex items-center justify-center text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]">{{ $icon }}</span>
     </div>
-    <h3 class="text-on-surface font-bold text-xl mb-2">{{ $title }}</h3>
-    <p class="text-on-surface-variant text-[15px] max-w-md mx-auto">{{ $description }}</p>
+    <h3 class="font-display text-step-1 font-semibold tracking-[-0.02em] text-on-surface mb-2">{{ $title }}</h3>
+    <p class="font-display text-step-0 text-on-surface-variant leading-[1.6] max-w-md mx-auto">{{ $description }}</p>
 </div>

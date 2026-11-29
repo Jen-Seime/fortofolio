@@ -6,475 +6,768 @@
 @source "../**/*.js";
 @source "../**/*.vue";
 
+/* ============================================================
+   Design System — "Paper & Ink"
+   Warm paper background, near-black ink, one electric blue accent,
+   mono type for metadata, tight display type for headlines.
+   Dark mode "Ink & Paper" (desain.md §Dark Mode), dikontrol lewat
+   class .dark di <html>.
+   ============================================================ */
 
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    
-    --color-primary: #0040e0;
-    --color-primary-container: #2e5bff;
-    --color-on-primary: #ffffff;
-    --color-on-primary-container: #efefff;
+    /* ---------- Colour tokens (spec §2) ---------- */
+    --color-paper: #f4f5f2;
+    --color-paper-2: #e9eae4;
+    --color-ink: #14161a;
+    --color-ink-soft: #4b4f57;
+    --color-ink-faint: #8b8f97;
+    --color-blue: #3a5bff;
+    --color-blue-dark: #2440d6;
+    --color-line: #d3d5cd;
+
+    /* Project accents (spec §2) — set inline per card via --proj */
+    --color-proj-ledger: #f2c14e;
+    --color-proj-kopi: #d98e5a;
+    --color-proj-atlas: #8fb9a8;
+
+    /* Semantic aliases (dipakai seluruh markup) */
+    --color-background: var(--color-paper);
+    --color-on-background: var(--color-ink);
+    --color-surface: var(--color-paper);
+    --color-on-surface: var(--color-ink);
+    --color-on-surface-variant: var(--color-ink-soft);
+    --color-surface-variant: var(--color-paper-2);
+    --color-outline: var(--color-ink-faint);
+    --color-outline-variant: var(--color-line);
+
+    --color-surface-container-lowest: #fbfbf9;
+    --color-surface-container-low: var(--color-paper);
+    --color-surface-container: var(--color-paper-2);
+    --color-surface-container-high: #e2e3dc;
+    --color-surface-container-highest: #dbdcd4;
+    --color-surface-bright: var(--color-paper);
+    --color-surface-dim: var(--color-paper-2);
+
+    --color-inverse-surface: var(--color-ink);
+    --color-inverse-on-surface: var(--color-paper);
+
+    /* Satu aksen interaktif (spec §1.2) */
+    --color-primary: var(--color-blue);
+    --color-primary-container: var(--color-blue-dark);
+    --color-on-primary: var(--color-paper);
+    --color-on-primary-container: var(--color-paper);
     --color-primary-fixed: #dde1ff;
     --color-primary-fixed-dim: #b8c3ff;
     --color-on-primary-fixed: #001356;
     --color-on-primary-fixed-variant: #0035be;
+    --color-surface-tint: var(--color-blue);
 
-    --color-secondary: #565e74;
-    --color-secondary-container: #dae2fd;
-    --color-on-secondary: #ffffff;
-    --color-on-secondary-container: #5c647a;
-    --color-secondary-fixed: #dae2fd;
-    --color-secondary-fixed-dim: #bec6e0;
-    --color-on-secondary-fixed: #131b2e;
-    --color-on-secondary-fixed-variant: #3f465c;
+    /* Sekunder/tersier = netral ink, bukan aksen kedua (spec §1.2) */
+    --color-secondary: var(--color-ink-soft);
+    --color-secondary-container: var(--color-paper-2);
+    --color-on-secondary: var(--color-paper);
+    --color-on-secondary-container: var(--color-ink);
+    --color-secondary-fixed: var(--color-paper-2);
+    --color-secondary-fixed-dim: var(--color-line);
+    --color-on-secondary-fixed: var(--color-ink);
+    --color-on-secondary-fixed-variant: var(--color-ink-soft);
 
-    --color-tertiary: #46566c;
-    --color-tertiary-container: #5e6e85;
-    --color-on-tertiary: #ffffff;
-    --color-on-tertiary-container: #e9f0ff;
-    --color-tertiary-fixed: #d3e4fe;
-    --color-tertiary-fixed-dim: #b7c8e1;
-    --color-on-tertiary-fixed: #0b1c30;
-    --color-on-tertiary-fixed-variant: #38485d;
+    --color-tertiary: #646a73;
+    --color-tertiary-container: var(--color-paper-2);
+    --color-on-tertiary: var(--color-paper);
+    --color-on-tertiary-container: var(--color-ink);
+    --color-tertiary-fixed: var(--color-paper-2);
+    --color-tertiary-fixed-dim: var(--color-line);
+    --color-on-tertiary-fixed: var(--color-ink);
+    --color-on-tertiary-fixed-variant: var(--color-ink-soft);
 
     --color-error: #ba1a1a;
     --color-error-container: #ffdad6;
     --color-on-error: #ffffff;
     --color-on-error-container: #93000a;
 
-    --color-background: #f9f9f9;
-    --color-on-background: #1a1c1c;
-    --color-surface: #f9f9f9;
-    --color-on-surface: #1a1c1c;
-    --color-surface-variant: #e2e2e2;
-    --color-on-surface-variant: #434656;
-    --color-outline: #747688;
-    --color-outline-variant: #c4c5d9;
+    --color-success: #2fae62;
+    --color-warning: #b26a00;
 
-    --color-surface-bright: #f9f9f9;
-    --color-surface-dim: #dadada;
-    --color-surface-container-lowest: #ffffff;
-    --color-surface-container-low: #f3f3f3;
-    --color-surface-container: #eeeeee;
-    --color-surface-container-high: #e8e8e8;
-    --color-surface-container-highest: #e2e2e2;
+    /* ---------- Typography (spec §3) ---------- */
+    --font-display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-    --color-inverse-surface: #2f3131;
-    --color-inverse-on-surface: #f0f1f1;
-    --color-inverse-primary: #b8c3ff;
-    --color-surface-tint: #124af0;
+    --font-headline-xl: var(--font-display);
+    --font-headline-lg: var(--font-display);
+    --font-headline-lg-mobile: var(--font-display);
+    --font-headline-sm-mobile: var(--font-display);
+    --font-body-md: var(--font-display);
+    --font-body-sm: var(--font-display);
+    --font-label-mono: var(--font-mono);
 
-    /* Border Radius */
-    --radius: 0.125rem;
-    --radius-lg: 0.25rem;
-    --radius-xl: 0.5rem;
-    --radius-full: 0.75rem;
+    /* Fluid scale, viewport 320 → 1440 */
+    --text-step--1: clamp(0.78rem, 0.75rem + 0.15vw, 0.86rem);
+    --text-step-0: clamp(1rem, 0.96rem + 0.2vw, 1.09rem);
+    --text-step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+    --text-step-2: clamp(1.6rem, 1.35rem + 1.2vw, 2.3rem);
+    --text-step-3: clamp(2.1rem, 1.6rem + 2.4vw, 3.6rem);
+    --text-step-4: clamp(2.7rem, 1.6rem + 5vw, 6rem);
 
-    /* Spacing */
-    --spacing-margin-mobile: 16px;
-    --spacing-margin-desktop: 48px;
-    --spacing-unit: 8px;
-    --spacing-container-max: 1280px;
-    --spacing-gutter: 24px;
-    --spacing-stack-sm: 8px;
-    --spacing-stack-md: 24px;
-    --spacing-stack-lg: 48px;
-    --spacing-section-gap: 120px;
+    --text-headline-xl: var(--text-step-4);
+    --text-headline-xl--line-height: 0.96;
+    --text-headline-xl--letter-spacing: -0.045em;
+    --text-headline-xl--font-weight: 600;
 
-    
-    /* Font Family */
-    --font-headline-lg: "Space Grotesk", sans-serif;
-    --font-headline-lg-mobile: "Space Grotesk", sans-serif;
-    --font-headline-xl: "Space Grotesk", sans-serif;
-    --font-body-md: "Inter", sans-serif;
-    --font-body-sm: "Inter", sans-serif;
-    --font-label-mono: "JetBrains Mono", monospace;
-
-    /* Font Size & Typography Settings */
-    --text-headline-xl: 48px;
-    --text-headline-xl--line-height: 56px;
-    --text-headline-xl--letter-spacing: -0.02em;
-    --text-headline-xl--font-weight: 700;
-
-    --text-headline-lg: 32px;
-    --text-headline-lg--line-height: 40px;
-    --text-headline-lg--letter-spacing: -0.01em;
+    --text-headline-lg: var(--text-step-3);
+    --text-headline-lg--line-height: 1.04;
+    --text-headline-lg--letter-spacing: -0.03em;
     --text-headline-lg--font-weight: 600;
 
-    --text-headline-lg-mobile: 28px;
-    --text-headline-lg-mobile--line-height: 36px;
+    --text-headline-lg-mobile: var(--text-step-2);
+    --text-headline-lg-mobile--line-height: 1.04;
+    --text-headline-lg-mobile--letter-spacing: -0.03em;
     --text-headline-lg-mobile--font-weight: 600;
 
-    --text-headline-sm-mobile: 20px;
-    --text-headline-sm-mobile--line-height: 36px;
+    --text-headline-sm-mobile: var(--text-step-1);
+    --text-headline-sm-mobile--line-height: 1.3;
     --text-headline-sm-mobile--font-weight: 600;
 
-    --text-body-md: 16px;
-    --text-body-md--line-height: 24px;
+    --text-body-md: var(--text-step-0);
+    --text-body-md--line-height: 1.6;
     --text-body-md--font-weight: 400;
 
-    --text-body-sm: 14px;
-    --text-body-sm--line-height: 20px;
+    --text-body-sm: var(--text-step--1);
+    --text-body-sm--line-height: 1.6;
     --text-body-sm--font-weight: 400;
 
-    --text-label-mono: 12px;
-    --text-label-mono--line-height: 16px;
+    --text-label-mono: var(--text-step--1);
+    --text-label-mono--line-height: 1.6;
+    --text-label-mono--letter-spacing: 0.02em;
     --text-label-mono--font-weight: 500;
+
+    /* ---------- Spacing & layout (spec §4) ---------- */
+    --spacing-margin-mobile: clamp(1.25rem, 4vw, 3rem);
+    --spacing-margin-desktop: clamp(1.25rem, 4vw, 3rem);
+    --spacing-gutter: clamp(1.75rem, 4vw, 3.5rem);
+    --spacing-container-max: 1180px;
+    --spacing-unit: 0.25rem;
+    --spacing-stack-sm: 0.5rem;
+    --spacing-stack-md: 1.5rem;
+    --spacing-stack-lg: 3rem;
+    --spacing-section-gap: clamp(4rem, 12vh, 8rem);
+
+    --container-wrap: 1180px;
+
+    /* Radius: kartu & browser 14px (spec §4) */
+    --radius: 3px;
+    --radius-lg: 6px;
+    --radius-xl: 10px;
+    --radius-2xl: 14px;
+    --radius-3xl: 18px;
+    --radius-full: 999px;
+
+    /* Motion (spec §6) */
+    --ease-out-quiet: cubic-bezier(0.2, 0.7, 0.3, 1);
+    --ease-menu: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
-@layer utilities {
-    
+/* ============================================================
+   Dark mode — "Ink & Paper" (desain.md §Dark Mode)
+   Latar jadi tinta hangat (bukan #000), teks jadi kertas hangat
+   (bukan #FFF), aksen biru dicerahkan agar kontras tetap aman.
+   Semua token semantik di atas mengalir otomatis dari sini.
+   ============================================================ */
+.dark {
+    color-scheme: dark;
+
+    /* ---------- Token inti (spec §1) ---------- */
+    --color-paper: #121418;
+    --color-paper-2: #1b1e24;
+    --color-ink: #f1f2ee;
+    --color-ink-soft: #b4b8bf;
+    --color-ink-faint: #7c818a;
+    --color-blue: #6f86ff;
+    --color-blue-dark: #4a66f5;
+    --color-line: #2b2f37;
+
+    /* ---------- Turunan permukaan ---------- */
+    --color-surface-container-lowest: #0e1013;
+    --color-surface-container-high: #22262d;
+    --color-surface-container-highest: #292e36;
+    --color-surface-bright: #22262d;
+    --color-surface-dim: #0e1013;
+
+    --color-primary-fixed: #1b2b66;
+    --color-primary-fixed-dim: #2a3d85;
+    --color-on-primary-fixed: #dde1ff;
+    --color-on-primary-fixed-variant: #b8c3ff;
+
+    --color-error: #ffb4ab;
+    --color-error-container: #5c0b0b;
+    --color-on-error: #690005;
+    --color-on-error-container: #ffdad6;
+
+    --color-success: #2fae62;
+    --color-warning: #f5b94a;
+
+    /* ---------- Penyesuaian komponen (spec §2) ---------- */
+    /* Section .about tidak boleh pakai --ink (kini terang) */
+    --about-bg: var(--color-paper-2);
+
+    --grid-line: rgba(241, 242, 238, 0.05);
+    --card-shadow: 0 18px 40px -34px rgba(0, 0, 0, 0.9);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+@layer base {
+    :root {
+        color-scheme: light;
+        --proj: var(--color-blue);
+        --card-bg: var(--color-surface-container-lowest);
+        --card-border: var(--color-line);
+        --card-shadow: 0 18px 40px -34px rgba(20, 22, 26, 0.45);
+        --glass-bg: var(--card-bg);
+        --glass-bg-strong: var(--card-bg);
+        --glass-highlight: transparent;
+        --glass-border: var(--card-border);
+        --glass-shadow: var(--card-shadow);
+        --glow-rgb: 58, 91, 255;
+        --glow-strength: 0.14;
+        --grid-line: rgba(20, 22, 26, 0.045);
+    }
+
+    /* Kartu di mode gelap: permukaan lebih terang dari latar (spec §2) */
+    .dark {
+        --card-bg: var(--color-paper-2);
+        --card-border: var(--color-line);
+        --card-shadow: 0 18px 40px -34px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Heading di atas gelap terlihat lebih tebal (spec §2) */
+    .dark h1,
+    .dark h2,
+    .dark h3 {
+        font-weight: 560;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-synthesis-weight: none;
+        /* Transisi tema ≤0.35s (spec §3) */
+        transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Section gelap: di mode gelap pakai permukaan lebih terang dari latar (spec §2) */
+    .dark .about {
+        background: var(--about-bg);
+        color: var(--color-ink);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--color-blue) 22%, transparent);
+    }
+
+    /* Focus ring (spec §2 & §5) */
+    :focus-visible {
+        outline: 2px solid var(--color-blue);
+        outline-offset: 3px;
+        border-radius: 3px;
+    }
+
+}
+
+/* ============================================================
+   Components & utilities
+   ============================================================ */
+@layer components {
+    /* ---------- Surfaces ---------- */
+    .surface-card,
+    .glass-card,
+    .glass-panel {
+        background-color: var(--card-bg);
+        border: 1px solid var(--card-border);
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
     .glass-card {
-        background: rgba(255, 255, 255, 0.6);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(0, 0, 0, 0.05);
-        background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 100%);
+        transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .glow-button {
-            transition: all 0.3s ease;
-        }
-
-    .glow-button:hover {
-        box-shadow: 0 0 20px rgba(0, 64, 224, 0.3);
+    .glass-card:hover {
+        border-color: color-mix(in srgb, var(--color-ink) 28%, transparent);
     }
 
-    .radial-glow {
+    .glass-strong {
+        background-color: var(--card-bg);
+    }
+
+    .panel-ink {
+        background-color: var(--color-inverse-surface);
+        color: var(--color-inverse-on-surface);
+    }
+
+    .glow-effect,
+    .glow-button,
+    .glow-bg,
+    .glow-border::before {
+        box-shadow: none;
+        background-image: none;
+    }
+
+    .glow-border::before {
+        content: none;
+    }
+
+    /* ---------- Buttons (spec §5) ---------- */
+
+    /* Theme toggle icons — dikontrol CSS, bukan JS */
+    .toggle-moon  { opacity: 1;  transform: rotate(0deg)   scale(1);   }
+    .toggle-sun   { opacity: 0;  transform: rotate(-90deg)  scale(0.5); }
+    .dark .toggle-moon { opacity: 0;  transform: rotate(90deg)  scale(0.5); }
+    .dark .toggle-sun  { opacity: 1;  transform: rotate(0deg)   scale(1);   }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: 999px;
+        padding: 0.85rem 1.4rem;
+        font-family: var(--font-mono);
+        font-size: var(--text-step--1);
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        line-height: 1;
+        min-height: 44px;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        cursor: pointer;
+    }
+
+    .btn--primary {
+        background: var(--color-ink);
+        color: var(--color-paper);
+        border: 1px solid var(--color-ink);
+    }
+
+    .btn--primary:hover {
+        background: var(--color-blue);
+        border-color: var(--color-blue);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    .btn--ghost {
+        background: transparent;
+        border: 1px solid var(--color-line);
+        color: var(--color-ink);
+    }
+
+    .btn--ghost:hover {
+        border-color: var(--color-ink);
+        transform: translateY(-2px);
+    }
+
+    /* Dark: primary otomatis terbalik (bg --ink kini terang, teks --paper gelap).
+       Hover ke --blue tetap kontras (≈5.7:1) — teks harus gelap. */
+    .dark .btn--primary:hover {
+        color: var(--color-paper);
+    }
+
+    /* ---------- Nav (spec §5) ---------- */
+    .nav-shell {
+        background: transparent;
+        transition: background-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
+    }
+
+    .nav-shell.is-stuck {
+        background: color-mix(in srgb, var(--color-paper) 82%, transparent);
+        backdrop-filter: blur(14px) saturate(1.4);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        box-shadow: 0 1px 0 var(--color-line);
+    }
+
+    /* .is-stuck memakai color-mix dari --paper/--line, jadi ikut token otomatis (spec §2) */
+
+    .nav-link {
+        position: relative;
+        font-family: var(--font-mono);
+        font-size: var(--text-step--1);
+        letter-spacing: 0.02em;
+        color: var(--color-ink-soft);
+        padding: 0.5rem 0.15rem;
+        transition: color 0.2s ease;
+    }
+
+    .nav-link::after {
+        content: "";
         position: absolute;
-        width: 600px;
-        height: 600px;
-        background: radial-gradient(circle, rgba(0, 64, 224, 0.05) 0%, rgba(249, 249, 249, 0) 70%);
-        border-radius: 50%;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: var(--color-blue);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.28s var(--ease-out-quiet);
+    }
+
+    .nav-link:hover,
+    .nav-link[aria-current="page"] {
+        color: var(--color-ink);
+    }
+
+    .nav-link:hover::after,
+    .nav-link[aria-current="page"]::after {
+        transform: scaleX(1);
+    }
+
+    /* Mobile menu panel — clip-path reveal (spec §5) */
+    .menu-panel {
+        clip-path: inset(0 0 100% 0);
+        transition: clip-path 0.5s var(--ease-menu);
+    }
+
+    .menu-panel.is-open {
+        clip-path: inset(0 0 0 0);
+    }
+
+    /* ---------- Browser mock (spec §5) ---------- */
+    .browser {
+        position: relative;
+        border: 1px solid var(--color-ink);
+        border-radius: 14px;
+        overflow: hidden;
+        background: var(--card-bg);
+        box-shadow: 0 18px 40px -28px rgba(20, 22, 26, 0.5);
+    }
+
+    /* Border --ink jadi terlalu terang di mode gelap (spec §2) */
+    .dark .browser {
+        border-color: #3a3f49;
+        box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+    }
+
+    .browser__bar {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.6rem 0.75rem;
+        background: var(--color-paper-2);
+        border-bottom: 1px solid var(--color-line);
+    }
+
+    .browser__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--color-line);
+    }
+
+    /* Blok warna proyek di belakang browser mock */
+    .proj-slab {
+        position: absolute;
+        inset: 8% -3% -6% 6%;
+        background: var(--proj);
+        opacity: 0.35;
+        border-radius: 14px;
+        transition: transform 0.4s var(--ease-out-quiet);
         z-index: -1;
-        pointer-events: none;
     }
 
-
-    .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        .icon-fill {
-            font-variation-settings: 'FILL' 1;
-        }
-        
-        /* Glassmorphism utility classes based on Brand Anchors */
-        .glass-panel {
-            background-color: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
-        }
-        
-        /* Simulating the linear gradient border on glass edges */
-        .glass-edge {
-            position: relative;
-        }
-        .glass-edge::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1px;
-            background: linear-gradient(135deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.01) 100%);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-        }
-
-        .glow-effect {
-            box-shadow: 0 0 20px rgba(0, 64, 224, 0.15);
-        }
-
-        .skill-item:hover .skill-badge {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 64, 224, 0.1);
-        }
-        
-
-
-        /* ===== Fade-in animation ===== */
-    .skill-fade-in {
-        opacity: 0;
-        transform: translateY(20px);
-        animation: skillFadeIn 0.6s ease-out forwards;
-        animation-delay: var(--delay, 0s);
+    /* Turunkan opacity biar tidak menyilaukan di mode gelap (spec §2) */
+    .dark .proj-slab {
+        opacity: 0.22;
     }
 
-    @keyframes skillFadeIn {
+    .group:hover .proj-slab {
+        transform: translate(-8px, -8px);
+    }
+
+    /* ---------- Ticker (spec §5) ---------- */
+    .ticker {
+        border-top: 1px solid var(--color-line);
+        border-bottom: 1px solid var(--color-line);
+        overflow: hidden;
+        mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+
+    .ticker__track {
+        display: flex;
+        width: max-content;
+        animation: tickerScroll 42s linear infinite;
+    }
+
+    .ticker__item {
+        font-family: var(--font-mono);
+        font-size: var(--text-step--1);
+        letter-spacing: 0.02em;
+        color: var(--color-ink-faint);
+        padding: 0.85rem 1.5rem;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    @keyframes tickerScroll {
         to {
-            opacity: 1;
-            transform: translateY(0);
+            transform: translateX(-50%);
         }
     }
 
-     /* ===== Scroll-triggered reveals ===== */
+    /* ---------- Status dot (spec §5) ---------- */
+    .status-dot {
+        position: relative;
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #2fae62;
+        animation: statusPulse 2.4s ease-out infinite;
+    }
+
+    @keyframes statusPulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(47, 174, 98, 0.5);
+        }
+        100% {
+            box-shadow: 0 0 0 10px rgba(47, 174, 98, 0);
+        }
+    }
+
+    /* ---------- Reveal (spec §6) ---------- */
+    .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.7s ease, transform 0.7s var(--ease-out-quiet);
+        transition-delay: var(--delay, 0s);
+    }
+
+    .reveal.is-in {
+        opacity: 1;
+        transform: none;
+    }
+
+    /* Alias lama → reveal */
+    .skill-fade-in,
+    .about-fade-in,
+    .hero-fade-in {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.7s ease, transform 0.7s var(--ease-out-quiet);
+        transition-delay: var(--delay, 0s);
+    }
+
+    .skill-fade-in.is-in,
+    .about-fade-in.is-in,
+    .hero-fade-in.is-in,
+    .skill-fade-in.is-visible,
+    .about-fade-in.is-visible,
+    .hero-fade-in.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+
     .scroll-reveal-item {
         opacity: 0;
-        transform: translateY(30px);
-        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        transform: translateY(18px);
+        transition: opacity 0.7s ease, transform 0.7s var(--ease-out-quiet);
         transition-delay: var(--item-delay, 0s);
     }
+
     .scroll-reveal-item.is-visible {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
     }
 
-
-
-    /* ===== Hero fade-in animation ===== */
-        .hero-fade-in {
-            opacity: 0;
-            transform: translateY(24px);
-            animation: heroFadeIn 0.7s ease-out forwards;
-            animation-delay: var(--delay, 0s);
-        }
-
-        @keyframes heroFadeIn {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* ===== Blinking cursor ===== */
-        @keyframes blink {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0;
-            }
-        }
-
-        .animate-blink {
-            animation: blink 1s step-end infinite;
-        }
-
-        /* ===== SVG underline draw animation ===== */
-        .hero-underline {
-            stroke-dasharray: 200;
-            stroke-dashoffset: 200;
-            animation: drawUnderline 1s ease-out 0.8s forwards;
-        }
-
-        @keyframes drawUnderline {
-            to {
-                stroke-dashoffset: 0;
-            }
-        }
-
-        /* ===== Floating animations ===== */
-        .floating-slow {
-            animation: floatSlow 6s ease-in-out infinite;
-        }
-
-        .floating-medium {
-            animation: floatMedium 5s ease-in-out infinite;
-        }
-
-        .floating-fast {
-            animation: floatFast 4s ease-in-out infinite;
-        }
-
-        @keyframes floatSlow {
-
-            0%,
-            100% {
-                transform: translateY(0px);
-            }
-
-            50% {
-                transform: translateY(-10px);
-            }
-        }
-
-        @keyframes floatMedium {
-
-            0%,
-            100% {
-                transform: translateY(0px) rotate(0deg);
-            }
-
-            50% {
-                transform: translateY(-8px) rotate(1deg);
-            }
-        }
-
-        @keyframes floatFast {
-
-            0%,
-            100% {
-                transform: translateY(0px);
-            }
-
-            50% {
-                transform: translateY(-12px);
-            }
-        }
-
-        /* ===== Orbit spin ===== */
-        .orbit-spin {
-            animation: orbitSpin 30s linear infinite;
-        }
-
-        @keyframes orbitSpin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* ===== Scroll dot ===== */
-        .scroll-dot {
-            animation: scrollDot 2s ease-in-out infinite;
-        }
-
-        @keyframes scrollDot {
-            0% {
-                transform: translateY(0);
-                opacity: 1;
-            }
-
-            50% {
-                transform: translateY(6px);
-                opacity: 0.3;
-            }
-
-            100% {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        /* ===== Hide scrollbar utility ===== */
-        .scrollbar-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-
-        /* ===== Alpine.js cloak ===== */
-        [x-cloak] {
-            display: none !important;
-        }
-
-
-
-
-
-
-
-
-         .glass-panel {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-        }
-        .glow-border {
-            position: relative;
-        }
-        .glow-border::before {
-            content: "";
-            position: absolute;
-            top: -1px; left: -1px; right: -1px; bottom: -1px;
-            background: linear-gradient(135deg, rgba(0, 64, 224, 0.15), transparent 40%);
-            z-index: -1;
-            border-radius: inherit;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        .glow-border:hover::before {
-            opacity: 1;
-        }
-        .bg-glow-primary {
-            position: fixed;
-            top: 20%;
-            left: 10%;
-            width: 60vw;
-            height: 60vw;
-            background: radial-gradient(circle, rgba(0, 64, 224, 0.05) 0%, transparent 70%);
-            border-radius: 50%;
-            z-index: -1;
-            pointer-events: none;
-        }
-        .bg-glow-secondary {
-            position: fixed;
-            bottom: 10%;
-            right: 5%;
-            width: 50vw;
-            height: 50vw;
-            background: radial-gradient(circle, rgba(86, 94, 116, 0.05) 0%, transparent 70%);
-            border-radius: 50%;
-            z-index: -1;
-            pointer-events: none;
-        }
-
-
-        .glass-card {
-            background-color: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            background-image: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.4) 100%);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-        }
-        .glass-card:hover {
-            border: 1px solid rgba(0, 64, 224, 0.2); /* Primary color low opacity */
-            box-shadow: 0 10px 15px -3px rgba(0, 64, 224, 0.1), 0 4px 6px -2px rgba(0, 64, 224, 0.05);
-        }
-        .glow-bg {
-            background: radial-gradient(circle at 50% 50%, rgba(0, 64, 224, 0.05) 0%, rgba(249, 249, 249, 0) 70%);
-        }
-        .timeline-line {
-            width: 2px;
-            background: linear-gradient(180deg, #0040e0 0%, rgba(0, 64, 224, 0.1) 100%);
-        }
-        .timeline-dot {
-            box-shadow: 0 0 10px rgba(0, 64, 224, 0.3);
-        }
-
-        .about-fade-in {
-        opacity: 0;
-        transform: translateY(20px);
-        animation: aboutFadeIn 0.6s ease-out forwards;
-        animation-delay: var(--delay, 0s);
+    /* ---------- Misc ---------- */
+    .bg-grid {
+        background-image:
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 56px 56px;
+        mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+        -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
     }
 
-    @keyframes aboutFadeIn {
+    .text-gradient {
+        color: var(--color-ink);
+    }
+
+    .timeline-line {
+        width: 1px;
+        background: var(--color-line);
+    }
+
+    .timeline-dot {
+        background: var(--color-ink);
+        box-shadow: 0 0 0 4px var(--color-background);
+    }
+
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .icon-fill {
+        font-variation-settings: 'FILL' 1;
+    }
+
+    /* Prose (markdown) */
+    .prose-content a {
+        color: var(--color-blue);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .prose-content code {
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+        background: var(--color-surface-container);
+        padding: 0.1em 0.4em;
+        border-radius: 6px;
+    }
+
+    .prose-content {
+        max-width: 52ch;
+    }
+
+    .measure {
+        max-width: 52ch;
+    }
+
+    /* ---------- Animations ---------- */
+    @keyframes fadeUp {
         to {
             opacity: 1;
             transform: translateY(0);
         }
     }
 
-    .glass-card {
-        background-color: rgba(255, 255, 255, 0.7);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(0, 0, 0, 0.05);
-        background-image: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.4) 100%);
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
     }
-    .glass-card:hover {
-        border: 1px solid rgba(0, 64, 224, 0.2);
-        box-shadow: 0 10px 15px -3px rgba(0, 64, 224, 0.1), 0 4px 6px -2px rgba(0, 64, 224, 0.05);
+
+    .animate-blink {
+        animation: blink 1s step-end infinite;
     }
-    .glow-bg {
-        background: radial-gradient(circle at 50% 50%, rgba(0, 64, 224, 0.05) 0%, rgba(249, 249, 249, 0) 70%);
+
+    .hero-underline {
+        stroke-dasharray: 200;
+        stroke-dashoffset: 200;
+        animation: drawUnderline 1s ease-out 0.8s forwards;
     }
-    .timeline-line {
-        width: 2px;
-        background: linear-gradient(180deg, #0040e0 0%, rgba(0, 64, 224, 0.1) 100%);
+
+    @keyframes drawUnderline {
+        to { stroke-dashoffset: 0; }
     }
-    .timeline-dot {
-        box-shadow: 0 0 10px rgba(0, 64, 224, 0.3);
+
+    .floating-slow { animation: floatSlow 6s ease-in-out infinite; }
+    .floating-medium { animation: floatMedium 5s ease-in-out infinite; }
+    .floating-fast { animation: floatFast 4s ease-in-out infinite; }
+
+    @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    @keyframes floatMedium {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-8px) rotate(1deg); }
+    }
+
+    @keyframes floatFast {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-12px); }
+    }
+
+    .orbit-spin { animation: orbitSpin 30s linear infinite; }
+
+    @keyframes orbitSpin {
+        to { transform: rotate(360deg); }
+    }
+
+    .scroll-dot { animation: scrollDot 2s ease-in-out infinite; }
+
+    @keyframes scrollDot {
+        0% { transform: translateY(0); opacity: 1; }
+        50% { transform: translateY(6px); opacity: 0.3; }
+        100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Sembunyikan navbar & UI saat lightbox layar penuh terbuka */
+    html.lightbox-open header,
+    body.lightbox-open header,
+    html.lightbox-open .fixed-reading-progress,
+    body.lightbox-open .fixed-reading-progress {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+/* ============================================================
+   Reduced motion (spec §6)
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal,
+    .skill-fade-in,
+    .about-fade-in,
+    .hero-fade-in,
+    .scroll-reveal-item {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .ticker__track {
+        animation: none !important;
     }
 }

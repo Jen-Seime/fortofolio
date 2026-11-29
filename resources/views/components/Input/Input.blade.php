@@ -5,16 +5,23 @@
     'title' => ''
 ])
 <div class="space-y-2">
-    <label class="font-label-mono text-label-mono text-on-surface block" for="{{ $name }}">{{ $title }}</label>
+    @if($title)
+        <label class="font-mono text-[11px] uppercase tracking-[0.12em] text-on-surface-variant block" for="{{ $name }}">
+            {{ $title }}
+        </label>
+    @endif
     <input {{ $attributes->merge([
         'id' => $name,
         'name' => $name,
         'type' => $type,
         'placeholder' => $placeholder,
-        'class' => 'w-full bg-surface/50 border border-outline-variant/60 rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all'
+        'class' => 'w-full bg-transparent border border-line rounded-[10px] px-4 py-3 min-h-[44px] font-display text-step-0 text-on-surface placeholder:text-ink-faint focus:outline-none focus:border-blue transition-colors duration-200'
     ]) }} />
 
     @error($name)
-        <span class="text-red-500 font-label-mono text-sm">{{ $message }}</span>
+        <span class="text-error font-mono text-[11.5px] flex items-center gap-1 mt-1">
+            <span class="material-symbols-outlined text-[13px]">error</span>
+            {{ $message }}
+        </span>
     @enderror
 </div>

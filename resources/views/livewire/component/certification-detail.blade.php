@@ -1,96 +1,122 @@
-<main class="flex-grow max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop w-full py-24 md:py-32">
-    <div class="max-w-4xl mx-auto">
+@php
+    $logoUrl = null;
+    if ($certification->issuerLogo?->url) {
+        $logoUrl = asset(str_starts_with($certification->issuerLogo->url, 'uploads/') ? $certification->issuerLogo->url : 'uploads/' . $certification->issuerLogo->url);
+    }
 
-        <!-- Breadcrumb -->
-        <div class="mb-8 flex items-center gap-2 text-secondary font-body-sm text-body-sm">
-            <a class="hover:text-primary transition-colors flex items-center gap-1" href="{{ route('certification') }}" wire:navigate>
+    $pdfUrl = null;
+    if ($certification->pdfFile?->url) {
+        $pdfUrl = asset(str_starts_with($certification->pdfFile->url, 'uploads/') ? $certification->pdfFile->url : 'uploads/' . $certification->pdfFile->url);
+    }
+@endphp
+
+<main id="main" class="flex-grow max-w-wrap mx-auto px-margin-mobile md:px-margin-desktop w-full pt-28 md:pt-36 pb-section-gap relative"
+    x-data="{
+        progress: 0,
+        updateProgress() {
+            const total = document.documentElement.scrollHeight - window.innerHeight;
+            this.progress = total > 0 ? (window.scrollY / total) * 100 : 0;
+        }
+    }"
+    @scroll.window="updateProgress()"
+    x-init="updateProgress()">
+
+    <!-- Reading progress -->
+    <div class="fixed top-0 inset-x-0 h-[2px] bg-transparent z-[60] pointer-events-none">
+        <div class="h-full bg-blue transition-all duration-75" :style="'width: ' + progress + '%'"></div>
+    </div>
+
+    <div class="max-w-3xl mx-auto">
+
+        <!-- Back -->
+        <div class="mb-10 reveal">
+            <a wire:navigate href="{{ route('certification') }}"
+               class="inline-flex items-center gap-2 font-mono text-[12px] text-on-surface-variant hover:text-blue transition-colors duration-200">
                 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-                Back to Credentials
+                <span>Kembali ke sertifikasi</span>
             </a>
         </div>
 
-        <!-- Credential Card -->
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.04)] overflow-hidden transition-all duration-300 hover:border-primary-container/30 relative">
-            <!-- Decorative Top Bar -->
-            <div class="h-2 w-full bg-primary-container"></div>
-
-            <div class="p-8 md:p-12">
-
-                <!-- Header Section -->
-                <div class="flex flex-col md:flex-row gap-8 items-start mb-10 border-b border-surface-variant pb-10">
-                    <!-- Icon Placeholder -->
-                    <div class="w-24 h-24 rounded-lg bg-surface-container flex items-center justify-center shrink-0 border border-outline-variant relative overflow-hidden">
-                        @if($certification->issuerLogo)
-                        <img alt="{{ $certification->issuer }} Logo" class="w-full h-full object-cover" src="{{ asset('storage/' . $certification->issuerLogo->url) }}" />
-                        @else
-                        <span class="material-symbols-outlined text-[48px] text-outline-variant">workspace_premium</span>
-                        @endif
-                    </div>
-
-                    <div class="flex-col flex gap-2">
-                        <h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-surface">
-                            {{ $certification->title }}
-                        </h1>
-                        <p class="font-body-md text-body-md text-secondary flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[18px]">verified</span>
-                            {{ $certification->issuer }}
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Details Section -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-                    <div class="flex flex-col gap-1">
-                        <span class="font-label-mono text-label-mono text-outline uppercase tracking-wider">Issue Date</span>
-                        <span class="font-body-md text-body-md text-on-surface">{{ $certification->issue_date->format('F Y') }}</span>
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <span class="font-label-mono text-label-mono text-outline uppercase tracking-wider">Credential ID</span>
-                        <span class="font-label-mono text-label-mono text-on-surface bg-surface-container-low px-2 py-1 rounded inline-block w-fit">{{ $certification->credential_id }}</span>
-                    </div>
-                </div>
-
-                <!-- Description -->
-                <div class="mb-10">
-                    <h2 class="font-body-sm text-body-sm text-outline uppercase tracking-wider mb-3 font-semibold pb-2 border-b border-outline-variant/20">
-                        About the Certification
-                    </h2>
-                    <div class="prose-content text-[15px] leading-relaxed text-on-surface-variant
-                        [&>p]:mb-4
-                        [&>strong]:font-semibold [&>strong]:text-on-surface
-                        [&>ol]:list-decimal [&>ol]:ml-5 [&>ol]:mb-4 [&>ol]:space-y-1
-                        [&>ul]:list-disc [&>ul]:ml-5 [&>ul]:mb-4 [&>ul]:space-y-1">
-                        {!! str($certification->description)->markdown() !!}
-                    </div>
-                </div>
-
-                <!-- Skills Covered -->
-                <div class="mb-12">
-                    <h2 class="font-body-sm text-body-sm text-outline uppercase tracking-wider mb-4 font-semibold">Skills Covered</h2>
-                    <div class="flex flex-wrap gap-3">
-                        @foreach ($certification->skills_covered as $skill)
-                        <span class="bg-surface-container-low text-secondary font-label-mono text-label-mono px-3 py-1.5 rounded border border-outline-variant">{{ $skill }}</span>
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-surface-variant">
-                    @if($certification->verification_url)
-                    <a href="{{ $certification->verification_url }}" target="_blank" class="bg-primary-container text-on-primary font-body-md text-body-md px-6 py-3 rounded-lg hover:-translate-y-0.5 transition-transform flex items-center justify-center gap-2 flex-1 sm:flex-none">
-                        <span class="material-symbols-outlined">workspace_premium</span>
-                        Verify Credential
-                    </a>
-                    @endif
-                    @if($certification->pdfFile)
-                    <a href="{{ asset('storage/' . $certification->pdfFile->url) }}" target="_blank" class="bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md px-6 py-3 rounded-lg hover:border-primary transition-colors flex items-center justify-center gap-2 flex-1 sm:flex-none">
-                        <span class="material-symbols-outlined">download</span>
-                        Download PDF
-                    </a>
-                    @endif
-                </div>
-
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row gap-6 items-start pb-8 mb-10 border-b border-line reveal" style="--delay: 0.05s">
+            <div class="w-16 h-16 rounded-[14px] border border-line flex items-center justify-center shrink-0 overflow-hidden">
+                @if($logoUrl)
+                    <img alt="{{ $certification->issuer }} logo" class="w-full h-full object-contain p-2" src="{{ $logoUrl }}" />
+                @else
+                    <span class="material-symbols-outlined text-[28px] text-on-surface-variant">workspace_premium</span>
+                @endif
             </div>
+
+            <div class="flex-grow">
+                <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint mb-3">Official credential</p>
+                <h1 class="font-display text-step-3 font-semibold tracking-[-0.03em] leading-[1.04] text-on-surface">
+                    {{ $certification->title }}
+                </h1>
+                <p class="font-mono text-[12px] text-on-surface-variant mt-3 flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[14px] text-blue">verified</span>
+                    <span>{{ $certification->issuer }}</span>
+                </p>
+            </div>
+        </header>
+
+        <!-- Details -->
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 border-t border-line mb-10 reveal" style="--delay: 0.1s">
+            <div class="flex items-baseline justify-between gap-4 py-4 border-b border-line">
+                <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">Waktu penerbitan</dt>
+                <dd class="font-display text-step-0 text-on-surface">{{ $certification->issue_date->format('F Y') }}</dd>
+            </div>
+
+            @if($certification->credential_id)
+            <div class="flex items-baseline justify-between gap-4 py-4 border-b border-line">
+                <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint">Credential ID</dt>
+                <dd class="font-mono text-[12.5px] text-on-surface break-all">{{ $certification->credential_id }}</dd>
+            </div>
+            @endif
+        </dl>
+
+        <!-- Description -->
+        @if($certification->description)
+        <section class="mb-12 reveal" style="--delay: 0.15s">
+            <h2 class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint pb-3 mb-5 border-b border-line">Tentang sertifikasi ini</h2>
+            <div class="prose-content font-display text-step-0 leading-[1.6] text-on-surface-variant
+                [&>p]:mb-4 [&>p:last-child]:mb-0
+                [&>strong]:font-semibold [&>strong]:text-on-surface
+                [&>ol]:list-decimal [&>ol]:ml-5 [&>ol]:mb-4 [&>ol]:space-y-1.5
+                [&>ul]:list-disc [&>ul]:ml-5 [&>ul]:mb-4 [&>ul]:space-y-1.5">
+                {!! str($certification->description)->markdown() !!}
+            </div>
+        </section>
+        @endif
+
+        <!-- Skills -->
+        @if(!empty($certification->skills_covered))
+        <section class="mb-12 reveal" style="--delay: 0.2s">
+            <h2 class="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint pb-3 mb-5 border-b border-line">Keahlian yang diuji &amp; dipelajari</h2>
+            <div class="flex flex-wrap gap-1.5">
+                @foreach ($certification->skills_covered as $skill)
+                <span class="font-mono text-[11.5px] text-on-surface-variant border border-line px-2.5 py-1 rounded-[6px]">
+                    {{ $skill }}
+                </span>
+                @endforeach
+            </div>
+        </section>
+        @endif
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center gap-3 pt-6 border-t border-line reveal" style="--delay: 0.25s">
+            @if($certification->verification_url)
+            <a href="{{ $certification->verification_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+                <span>Verifikasi kredensial</span>
+                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+            </a>
+            @endif
+
+            @if($pdfUrl)
+            <a href="{{ $pdfUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">
+                <span>Download dokumen (PDF)</span>
+                <span class="material-symbols-outlined text-[16px]">download</span>
+            </a>
+            @endif
         </div>
     </div>
 </main>
