@@ -2,8 +2,8 @@
 <main id="main" class="flex-grow pt-28 md:pt-36 pb-section-gap max-w-wrap mx-auto px-margin-mobile md:px-margin-desktop w-full">
     <!-- Header -->
     <x-Header.Header
-        badge="Credentials &amp; honors"
-        title_first="Licenses &amp;"
+        badge="Credentials & honors"
+        title_first="Licenses &"
         title_least="certifications"
         description="Koleksi kredensial profesional dan sertifikasi terverifikasi yang merefleksikan dedikasi saya untuk terus memperdalam keahlian di industri rekayasa perangkat lunak."
     />

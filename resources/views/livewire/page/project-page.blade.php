@@ -5,7 +5,7 @@
     {{-- wire:ignore: header statis, jangan di-morph Livewire agar kelas .is-in tidak terhapus --}}
     <x-Header.Header
         wire:ignore
-        badge="Work &amp; case studies"
+        badge="Work & case studies"
         title_first="Featured"
         title_least="projects"
         description="Kumpulan proyek pilihan yang menampilkan arsitektur kode yang bersih, implementasi modern, dan solusi digital yang teruji di berbagai studi kasus."

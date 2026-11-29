@@ -14,32 +14,23 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
 
-    {{-- Terapkan tema sebelum CSS agar tidak ada kedipan (spec Dark Mode §3) --}}
-    <script>
+    {{-- Terapkan tema sebelum render agar tidak ada FOUC --}}
+    <script data-navigate-once>
         (function () {
-            // Dipakai ulang setelah wire:navigate, karena morf Livewire menimpa <html>
-            // dengan markup server yang tidak punya data-theme (bikin balik ke terang).
-            window.applyTheme = function () {
-                var theme;
+            var isDark;
+            try { isDark = localStorage.getItem('theme') === 'dark'; } catch (e) { isDark = false; }
+            if (isDark) document.documentElement.classList.add('dark');
+
+            // MutationObserver: jika Livewire morph menghapus class .dark,
+            // langsung kembalikan sebelum browser sempat paint (anti-FOUC).
+            new MutationObserver(function () {
                 try {
-                    var saved = localStorage.getItem('theme');
-                    theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                } catch (e) {
-                    theme = 'light';
-                }
-                document.documentElement.dataset.theme = theme;
-
-                var meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', theme === 'dark' ? '#121418' : '#F4F5F2');
-
-                // Sinkronkan ikon tombol toggle setelah navigasi
-                window.dispatchEvent(new CustomEvent('theme-changed', { detail: { dark: theme === 'dark' } }));
-
-                return theme;
-            };
-
-            window.applyTheme();
-            document.addEventListener('livewire:navigated', window.applyTheme);
+                    if (localStorage.getItem('theme') === 'dark' &&
+                        !document.documentElement.classList.contains('dark')) {
+                        document.documentElement.classList.add('dark');
+                    }
+                } catch (e) {}
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         })();
     </script>
 
@@ -104,94 +95,89 @@
         </button>
     </div>
 
-    <script>
-        // Reveal on scroll (spec §6): threshold 0.12, rootMargin 0 0 -12% 0, unobserve setelah tampil
-        function initReveal(root = document) {
-            if (!root || typeof root.querySelectorAll !== 'function') return;
+    <script data-navigate-once>
+        (function () {
+            // Reveal on scroll (spec §6): threshold 0.12, rootMargin 0 0 -12% 0, unobserve setelah tampil
+            function initReveal(root = document) {
+                if (!root || typeof root.querySelectorAll !== 'function') return;
 
-            const targets = root.querySelectorAll('.reveal:not(.is-in), .scroll-reveal .scroll-reveal-item:not(.is-visible)');
-            if (!targets.length) return;
+                const targets = root.querySelectorAll('.reveal:not(.is-in), .scroll-reveal .scroll-reveal-item:not(.is-visible)');
+                if (!targets.length) return;
 
-            if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                targets.forEach((el) => el.classList.add(el.classList.contains('reveal') ? 'is-in' : 'is-visible'));
-                return;
+                if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    targets.forEach((el) => el.classList.add(el.classList.contains('reveal') ? 'is-in' : 'is-visible'));
+                    return;
+                }
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add(entry.target.classList.contains('reveal') ? 'is-in' : 'is-visible');
+                        observer.unobserve(entry.target);
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -12% 0px' });
+
+                targets.forEach((el) => observer.observe(el));
             }
 
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (!entry.isIntersecting) return;
-                    entry.target.classList.add(entry.target.classList.contains('reveal') ? 'is-in' : 'is-visible');
-                    observer.unobserve(entry.target);
-                });
-            }, { threshold: 0.12, rootMargin: '0px 0px -12% 0px' });
+            window.initReveal = initReveal;
 
-            targets.forEach((el) => observer.observe(el));
-        }
+            document.addEventListener('DOMContentLoaded', () => initReveal());
+            document.addEventListener('livewire:navigated', () => initReveal());
 
-        document.addEventListener('DOMContentLoaded', () => initReveal());
-        document.addEventListener('livewire:navigated', () => initReveal());
+            // Livewire mengganti markup saat wire:init / filter berjalan, jadi elemen .reveal
+            // yang baru disisipkan harus di-observe ulang agar tidak tertinggal transparan.
+            const onLivewireReady = (cb) => {
+                if (window.Livewire) cb();
+                else document.addEventListener('livewire:init', cb, { once: true });
+            };
 
-        // Livewire mengganti markup saat wire:init / filter berjalan, jadi elemen .reveal
-        // yang baru disisipkan harus di-observe ulang agar tidak tertinggal transparan.
-        const onLivewireReady = (cb) => {
-            if (window.Livewire) cb();
-            else document.addEventListener('livewire:init', cb, { once: true });
-        };
-
-        onLivewireReady(() => {
-            Livewire.hook('morph.updated', ({ el }) => initReveal(el));
-            Livewire.hook('morphed', ({ el }) => initReveal(el));
-        });
-
-        // Toggle tema terang/gelap lewat data-theme, disimpan di localStorage (spec Dark Mode §3)
-        window.toggleTheme = function () {
-            const root = document.documentElement;
-            const dark = root.dataset.theme !== 'dark';
-            root.dataset.theme = dark ? 'dark' : 'light';
-            try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
-            const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', dark ? '#121418' : '#F4F5F2');
-            window.dispatchEvent(new CustomEvent('theme-changed', { detail: { dark } }));
-        };
-
-        // Tema juga harus bertahan saat Livewire menimpa markup (wire:init / filter)
-        document.addEventListener('livewire:init', () => {
-            Livewire.hook('morphed', () => {
-                if (typeof window.applyTheme === 'function') window.applyTheme();
+            onLivewireReady(() => {
+                Livewire.hook('morph.updated', ({ el }) => initReveal(el));
+                Livewire.hook('morphed', ({ el }) => initReveal(el));
             });
-        });
 
-        // Helper Salin ke Clipboard dengan Toast Notifikasi
-        window.copyToClipboard = function (text, label = 'Teks') {
-            if (!text) return;
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(() => {
+            // Toggle tema terang/gelap lewat class .dark, disimpan di localStorage
+            window.toggleDarkMode = function () {
+                var root = document.documentElement;
+                var isDark = root.classList.toggle('dark');
+                try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', isDark ? '#121418' : '#F4F5F2');
+            };
+
+            // Helper Salin ke Clipboard dengan Toast Notifikasi
+            window.copyToClipboard = function (text, label = 'Teks') {
+                if (!text) return;
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        window.dispatchEvent(new CustomEvent('show-toast', {
+                            detail: { message: `${label} disalin ke clipboard` }
+                        }));
+                    }).catch(() => fallbackCopy(text, label));
+                } else {
+                    fallbackCopy(text, label);
+                }
+            };
+
+            function fallbackCopy(text, label) {
+                const input = document.createElement('textarea');
+                input.value = text;
+                input.style.position = 'fixed';
+                input.style.opacity = '0';
+                document.body.appendChild(input);
+                input.select();
+                try {
+                    document.execCommand('copy');
                     window.dispatchEvent(new CustomEvent('show-toast', {
                         detail: { message: `${label} disalin ke clipboard` }
                     }));
-                }).catch(() => fallbackCopy(text, label));
-            } else {
-                fallbackCopy(text, label);
+                } catch (err) {
+                    console.error('Gagal menyalin', err);
+                }
+                document.body.removeChild(input);
             }
-        };
-
-        function fallbackCopy(text, label) {
-            const input = document.createElement('textarea');
-            input.value = text;
-            input.style.position = 'fixed';
-            input.style.opacity = '0';
-            document.body.appendChild(input);
-            input.select();
-            try {
-                document.execCommand('copy');
-                window.dispatchEvent(new CustomEvent('show-toast', {
-                    detail: { message: `${label} disalin ke clipboard` }
-                }));
-            } catch (err) {
-                console.error('Gagal menyalin', err);
-            }
-            document.body.removeChild(input);
-        }
+        })();
     </script>
 </body>
 
